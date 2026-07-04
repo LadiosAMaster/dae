@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的玩具展覽館 Toy Gallery</title>
+    <style>
+        :root {
+            --primary-color: #ff6b6b;
+            --secondary-color: #feca57;
+            --bg-color: #f7f9fc;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        /* 上載區樣式 */
+        .upload-section {
+            background-color: var(--card-bg);
+            max-width: 500px;
+            margin: 0 auto 40px auto;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .upload-section h3 {
+            margin-top: 0;
+            color: #555;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-group input[type="text"], 
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .upload-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        .upload-btn:hover {
+            background-color: #ff5252;
+        }
+
+        /* 藝廊畫廊牆樣式 */
+        .gallery-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .toy-card {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .toy-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            background-color: #eee;
+        }
+
+        .toy-info {
+            padding: 15px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .toy-title {
+            font-size: 1.3rem;
+            margin: 0 0 10px 0;
+            font-weight: bold;
+        }
+
+        /* 互動功能區 (心心) */
+        .interactions {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .like-btn {
+            background: none;
+            border: none;
+            color: #ccc;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s, color 0.2s;
+            padding: 0;
+            margin-right: 8px;
+        }
+
+        .like-btn.liked {
+            color: var(--primary-color);
+            animation: heartBeat 0.3s ease-in-out;
+        }
+
+        .like-count {
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        /* 留言區樣式 */
+        .comment-section {
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+            margin-top: auto;
+        }
+
+        .comment-list {
+            max-height: 120px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .comment-item {
+            margin-bottom: 5px;
+            background: #f9f9f9;
+            padding: 6px 10px;
+            border-radius: 5px;
+            word-break: break-all;
+        }
+
+        .comment-input-box {
+            display: flex;
+            gap: 5px;
+        }
+
+        .comment-input {
+            flex-grow: 1;
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .comment-btn {
+            background-color: var(--secondary-color);
+            border: none;
+            color: #333;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* 心心跳動動畫 */
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🧸 我的玩具珍藏館 ❤️</h1>
+        <p>上載你的玩具，與大家一起分享快樂與留言互動吧！</p>
+    </header>
+
+    <!-- 玩具上載區 -->
+    <section class="upload-section">
+        <h3>新增玩具</h3>
+        <div class="form-group">
+            <label for="toyName">玩具名稱</label>
+            <input type="text" id="toyName" placeholder="例如：限量版太空火星人">
+        </div>
+        <div class="form-group">
+            <label for="toyImage">選擇玩具圖片</label>
+            <input type="file" id="toyImage" accept="image/*">
+        </div>
+        <button class="upload-btn" onclick="addToy()">發佈到 Gallery</button>
+    </section>
+
+    <!-- 玩具展示牆 -->
+    <main class="gallery-container" id="galleryContainer">
+        <!-- 玩具卡片會由 JavaScript 動態插入到這裡 -->
+    </main>
+
+    <script>
+        // 初始化玩具數據（如果本地有就用本地的，沒有就預設一個空陣列）
+        let toys = JSON.parse(localStorage.getItem('toy_gallery_data')) || [];
+
+        // 頁面載入時渲染
+        window.onload = function() {
+            renderGallery();
+        };
+
+        // 儲存數據到本地
+        function saveToLocal() {
+            localStorage.setItem('toy_gallery_data', JSON.stringify(toys));
+        }
+
+        // 上載並新增玩具
+        function addToy() {
+            const nameInput = document.getElementById('toyName');
+            const fileInput = document.getElementById('toyImage');
+
+            if (!nameInput.value.trim()) {
+                alert('請輸入玩具名稱！');
+                return;
+            }
+            if (fileInput.files.length === 0) {
+                alert('請選取一張玩具圖片！');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+
+            // 將圖片轉為 Base64 字串以方便儲存在 LocalStorage
+            reader.onload = function(e) {
+                const newToy = {
+                    id: Date.now(),
+                    name: nameInput.value.trim(),
+                    image: e.target.result,
+                    likes: 0,
+                    isLiked: false,
+                    comments: []
+                };
+
+                toys.unshift(newToy); // 新玩具放在最前面
+                saveToLocal();
+                renderGallery();
+
+                // 清空輸入框
+                nameInput.value = '';
+                fileInput.value = '';
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        // 點讚 / 取消點讚（畀心心）
+        function toggleLike(id) {
+            const toy = toys.find(t => t.id === id);
+            if (toy) {
+                if (toy.isLiked) {
+                    toy.likes--;
+                    toy.isLiked = false;
+                } else {
+                    toy.likes++;
+                    toy.isLiked = true;
+                }
+                saveToLocal();
+                renderGallery();
+            }
+        }
+
+        // 新增留言
+        function addComment(id) {
+            const input = document.getElementById(`comment-input-${id}`);
+            const commentText = input.value.trim();
+
+            if (!commentText) return;
+
+            const toy = toys.find(t => t.id === id);
+            if (toy) {
+                toy.comments.push(commentText);
+                saveToLocal();
+                renderGallery();
+            }
+        }
+
+        // 渲染 Gallery 畫面
+        function renderGallery() {
+            const container = document.getElementById('galleryContainer');
+            container.innerHTML = '';
+
+            if (toys.length === 0) {
+                container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #888;">展覽館空空如也，快來上載第一個玩具吧！</p>';
+                return;
+            }
+
+            toys.forEach(toy => {
+                // 生成留言列表 HTML
+                const commentsHTML = toy.comments.map(c => `<li class="comment-item">${escapeHtml(c)}</li>`).join('');
+
+                // 卡片 HTML 結構
+                const card = document.createElement('div');
+                card.className = 'toy-card';
+                card.innerHTML = `
+                    <img src="${toy.image}" class="toy-img" alt="${escapeHtml(toy.name)}">
+                    <div class="toy-info">
+                        <h4 class="toy-title">${escapeHtml(toy.name)}</h4>
+                        
+                        <!-- 心心互動區 -->
+                        <div class="interactions">
+                            <button class="like-btn ${toy.isLiked ? 'liked' : ''}" onclick="toggleLike(${toy.id})">
+                                ❤
+                            </button>
+                            <span class="like-count">${toy.likes} 個心心</span>
+                        </div>
+
+                        <!-- 留言區 -->
+                        <div class="comment-section">
+                            <ul class="comment-list">
+                                ${commentsHTML ? commentsHTML : '<li style="color:#aaa; font-size:0.85rem; list-style:none;">暫無留言...</li>'}
+                            </ul>
+                            <div class="comment-input-box">
+                                <input type="text" class="comment-input" id="comment-input-${toy.id}" placeholder="想說些甚麼？">
+                                <button class="comment-btn" onclick="addComment(${toy.id})">留言</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // 防止 XSS 安全漏洞的文字過濾工具
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
